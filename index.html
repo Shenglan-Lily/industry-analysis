@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 行业产业链上下游图谱</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d8dee9;
+      --blue: #2563eb;
+      --green: #059669;
+      --orange: #d97706;
+      --purple: #7c3aed;
+      --red: #dc2626;
+      --shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .page {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 36px 24px 56px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #111827, #1e3a8a 58%, #0f766e);
+      color: #fff;
+      padding: 34px 36px;
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      font-size: 34px;
+      line-height: 1.2;
+      margin: 0 0 10px;
+      letter-spacing: -0.4px;
+    }
+
+    .subtitle {
+      max-width: 980px;
+      margin: 0;
+      color: rgba(255,255,255,0.86);
+      font-size: 16px;
+    }
+
+    .note {
+      margin-top: 18px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.12);
+      color: rgba(255,255,255,0.9);
+      font-size: 14px;
+    }
+
+    .legend {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 22px 0 28px;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 13px;
+      color: var(--muted);
+      box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot.us { background: var(--blue); }
+    .dot.cn { background: var(--red); }
+    .dot.role { background: var(--green); }
+    .dot.metric { background: var(--orange); }
+
+    .chain {
+      display: grid;
+      grid-template-columns: 1.15fr 0.9fr 1.15fr;
+      gap: 22px;
+      align-items: stretch;
+      position: relative;
+    }
+
+    .column {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .column::after {
+      content: "→";
+      position: absolute;
+      right: -28px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      font-size: 32px;
+      font-weight: 700;
+      z-index: 2;
+    }
+
+    .column:last-child::after { display: none; }
+
+    .column h2 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      line-height: 1.2;
+    }
+
+    .column-desc {
+      margin: 0 0 18px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .upstream h2 { color: var(--blue); }
+    .midstream h2 { color: var(--purple); }
+    .downstream h2 { color: var(--green); }
+
+    .segment {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: #fbfdff;
+    }
+
+    .segment:last-child { margin-bottom: 0; }
+
+    .segment h3 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 0 10px;
+      font-size: 17px;
+    }
+
+    .tag {
+      white-space: nowrap;
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+      border-radius: 999px;
+      padding: 3px 9px;
+    }
+
+    .tag.up { background: var(--blue); }
+    .tag.mid { background: var(--purple); }
+    .tag.down { background: var(--green); }
+
+    .item {
+      margin: 8px 0;
+      font-size: 14px;
+    }
+
+    .label {
+      font-weight: 700;
+      color: #374151;
+    }
+
+    .companies {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .company-box {
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    .us-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+    }
+
+    .cn-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+    }
+
+    .company-title {
+      display: block;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .us-box .company-title { color: var(--blue); }
+    .cn-box .company-title { color: var(--red); }
+
+    .section {
+      margin-top: 30px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .section h2 {
+      margin: 0 0 14px;
+      font-size: 24px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 900px;
+      background: #fff;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      text-align: left;
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: #111827;
+      font-weight: 800;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .callout {
+      border-left: 5px solid var(--orange);
+      background: #fffbeb;
+      padding: 14px 16px;
+      border-radius: 14px;
+      margin: 14px 0;
+      font-size: 14px;
+    }
+
+    .risk {
+      border-left-color: var(--red);
+      background: #fef2f2;
+    }
+
+    .footer {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 1080px) {
+      .chain { grid-template-columns: 1fr; }
+      .column::after {
+        content: "↓";
+        right: 50%;
+        top: auto;
+        bottom: -36px;
+        transform: translateX(50%);
+      }
+      .column { margin-bottom: 22px; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .page { max-width: none; padding: 0; }
+      .column, .section, header { box-shadow: none; }
+      .chain { grid-template-columns: 1fr; }
+      .column::after { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <h1>AI 行业产业链上下游图谱</h1>
+      <p class="subtitle">用于行业理解与 A 股 / 美股投资观察：从上游算力基础设施，到中游模型与云平台，再到下游应用商业化。重点不是“AI 概念”，而是判断每个环节的作用、利润池、龙头公司、风险和跟踪指标。</p>
+      <div class="note">说明：公司仅作为产业链代表性观察对象，不构成买卖建议。投资前仍需结合估值、财报、仓位、风险承受能力和市场环境独立判断。</div>
+    </header>
+
+    <div class="legend">
+      <span><i class="dot role"></i>环节作用</span>
+      <span><i class="dot us"></i>美股 / 海外代表</span>
+      <span><i class="dot cn"></i>A股 / 港股 / 中概代表</span>
+      <span><i class="dot metric"></i>关键跟踪指标</span>
+    </div>
+
+    <section class="chain">
+      <div class="column upstream">
+        <h2>上游：AI 基础设施</h2>
+        <p class="column-desc">AI 行业的“卖铲人”环节，决定算力供给、成本、训练与推理效率。当前确定性较高，但估值和周期波动也更明显。</p>
+
+        <article class="segment">
+          <h3>AI 芯片 / 加速器 <span class="tag up">算力核心</span></h3>
+          <p class="item"><span class="label">作用：</span>提供训练和推理所需的核心计算能力，是 AI 服务器和数据中心的“大脑”。</p>
+          <div class="companies">
+            <div class="company-box us-box"><span class="company-title">美股 / 海外</span>NVIDIA、AMD、Broadcom、Marvell、TSMC、ASML、Applied Materials、Lam Research</div>
+            <div class="company-box cn-box"><span class="company-title">A股 / 港股 / 中概</span>寒武纪、海光信息、龙芯中科、中芯国际、华虹公司、北方华创、中微公司</div>
+          </div>
+          <p class="item"><span class="label">关注指标：</span>GPU / ASIC 出货、云厂商 CapEx、先进制程、先进封装、国产替代进展。</p>
+        </article>
+
+        <article class="segment">
+          <h3>HBM / 存储 <span class="tag up">带宽瓶颈</span></h3>
+          <p class="item"><span class="label">作用：</span>为 AI 芯片提供高速数据读写能力，直接影响大模型训练和推理效率。</p>
+          <div class="companies">
+            <div class="company-box us-box"><span class="company-title">美股 / 海外</span>Micron、SK Hynix、Samsung</div>
+            <div class="company-box cn-box"><span class="company-title">A股 / 港股 / 中概</span>兆易创新、澜起科技、佰维存储、江波龙、长江存储相关产业链</div>
+          </div>
+          <p class="item"><span class="label">关注指标：</span>HBM 价格、产能扩张、良率、NVIDIA / AMD 新平台需求。</p>
+        </article>
+
+        <article class="segment">
+          <h3>服务器 / PCB / 光模块 / 连接器 <span class="tag up">集群互联</span></h3>
+          <p class="item"><span class="label">作用：</span>把大量 GPU 组成 AI 集群，解决服务器承载、高速通信和数据传输问题。</p>
+          <div class="companies">
+            <div class="company-box us-box"><span class="company-title">美股 / 海外</span>Dell、HPE、Super Micro、Arista Networks、Coherent、Lumentum、Broadcom、Marvell</div>
+            <div class="company-box cn-box"><span class="company-title">A股 / 港股 / 中概</span>工业富联、浪潮信息、中科曙光、沪电股份、胜宏科技、中际旭创、新易盛、天孚通信、立讯精密</div>
+          </div>
+          <p class="item"><span class="label">关注指标：</span>AI 服务器订单、800G / 1.6T 光模块、交换机升级、PCB 层数和价值量。</p>
+        </article>
+
+        <article class="segment">
+          <h3>数据中心 / 液冷 / 电力 <span class="tag up">物理底座</span></h3>
+          <p class="item"><span class="label">作用：</span>提供 AI 集群运行所需的机房、电力、散热、网络和能源保障。</p>
+          <div class="companies">
+            <div class="company-box us-box"><span class="company-title">美股 / 海外</span>Vertiv、Eaton、Schneider Electric、GE Vernova、Constellation Energy、Vistra、Equinix、Digital Realty</div>
+            <div class="company-box cn-box"><span class="company-title">A股 / 港股 / 中概</span>英维克、申菱环境、润泽科技、数据港、奥飞数据、科华数据、许继电气、特变电工</div>
+          </div>
+          <p class="item"><span class="label">关注指标：</span>数据中心用电容量、PUE、液冷渗透率、电网接入、变压器和电力设备订单。</p>
+        </article>
+      </div>
+
+      <div class="column midstream">
+        <h2>中游：模型 / 云 / 平台</h2>
+        <p class="column-desc">把基础设施转化为可调用的 AI 能力。核心问题是：AI 功能能否带来收入、客户粘性和利润率改善。</p>
+
+        <article class="segment">
+          <h3>云平台 / AI 云 <span class="tag mid">算力入口</span></h3>
+          <p class="item"><span class="label">作用：</span>向企业和开发者提供模型训练、推理、数据管理和部署能力。</p>
+          <div class="companies">
+            <div class="company-box us-box"><span class="company-title">美股 / 海外</span>Microsoft Azure、Amazon AWS、Google Cloud、Oracle Cloud、CoreWeave</div>
+            <div class="company-box cn-box"><span class="company-title">A股 / 港股 / 中概</span>阿里云、腾讯云、百度智能云、华为云、中国移动云、金山云</div>
+          </div>
+          <p class="item"><span class="label">关注指标：</span>云收入增速、AI 云订单、CapEx 可持续性、GPU 利用率、客户续费率。</p>
+        </article>
+
+        <article class="segment">
+          <h3>基础大模型 <span class="tag mid">能力引擎</span></h3>
+          <p class="item"><span class="label">作用：</span>提供语言、代码、图像、视频、多模态和 Agent 推理能力。</p>
+          <div class="companies">
+            <div class="company-box us-box"><span class="company-title">美股 / 海外</span>OpenAI、Anthropic、Google Gemini、Meta Llama、xAI、Mistral</div>
+            <div class="company-box cn-box"><span class="company-title">A股 / 港股 / 中概</span>阿里通义、百度文心、腾讯混元、字节豆包、DeepSeek、科大讯飞、商汤科技</div>
+          </div>
+          <p class="item"><span class="label">关注指标：</span>模型能力、API 调用量、推理成本、商业化收入、开源生态、监管合规。</p>
+        </article>
+
+        <article class="segment">
+          <h3>AI 开发工具 / 数据 / MLOps <span class="tag mid">工程化</span></h3>
+          <p class="item"><span class="label">作用：</span>帮助企业把模型接入业务系统，解决数据、部署、监控、权限和评估问题。</p>
+          <div class="companies">
+            <div class="company-box us-box"><span class="company-title">美股 / 海外</span>Snowflake、Databricks、MongoDB、Elastic、Datadog、GitLab、ServiceNow</div>
+            <div class="company-box cn-box"><span class="company-title">A股 / 港股 / 中概</span>金山办公、用友网络、泛微网络、致远互联、拓尔思、星环科技、万兴科技</div>
+          </div>
+          <p class="item"><span class="label">关注指标：</span>企业客户数、AI 功能付费率、数据壁垒、毛利率、私有化部署需求。</p>
+        </article>
+      </div>
+
+      <div class="column downstream">
+        <h2>下游：AI 应用商业化</h2>
+        <p class="column-desc">真正验证 AI 能否创造价值的环节。想象空间大，但竞争激烈，最需要关注付费、留存和真实 ROI。</p>
+
+        <article class="segment">
+          <h3>企业软件 / 办公 / Agent <span class="tag down">效率提升</span></h3>
+          <p class="item"><span class="label">作用：</span>用 AI 降低人工成本、提升办公、销售、客服、研发和运营效率。</p>
+          <div class="companies">
+            <div class="company-box us-box"><span class="company-title">美股 / 海外</span>Microsoft、Salesforce、ServiceNow、Adobe、Atlassian、Palantir、HubSpot</div>
+            <div class="company-box cn-box"><span class="company-title">A股 / 港股 / 中概</span>金山办公、科大讯飞、用友网络、三六零、同花顺、恒生电子、泛微网络</div>
+          </div>
+          <p class="item"><span class="label">关注指标：</span>AI 功能付费率、ARPU、续费率、客户使用频率、降本增效案例。</p>
+        </article>
+
+        <article class="segment">
+          <h3>AI 内容 / 搜索 / 广告 <span class="tag down">流量变现</span></h3>
+          <p class="item"><span class="label">作用：</span>重构内容生成、广告投放、搜索问答、视频制作和创意工作流。</p>
+          <div class="companies">
+            <div class="company-box us-box"><span class="company-title">美股 / 海外</span>Google、Meta、Adobe、Netflix、The Trade Desk、Reddit</div>
+            <div class="company-box cn-box"><span class="company-title">A股 / 港股 / 中概</span>腾讯、百度、阿里巴巴、快手、哔哩哔哩、昆仑万维、中文在线</div>
+          </div>
+          <p class="item"><span class="label">关注指标：</span>广告 ROI、内容成本下降、用户时长、AI 搜索份额、版权和合规风险。</p>
+        </article>
+
+        <article class="segment">
+          <h3>智能终端 / 机器人 / 自动驾驶 <span class="tag down">物理世界</span></h3>
+          <p class="item"><span class="label">作用：</span>让 AI 从软件进入硬件和现实场景，包括手机、PC、汽车、机器人、工业设备。</p>
+          <div class="companies">
+            <div class="company-box us-box"><span class="company-title">美股 / 海外</span>Apple、Tesla、Qualcomm、Arm、Mobileye、Boston Dynamics 相关生态</div>
+            <div class="company-box cn-box"><span class="company-title">A股 / 港股 / 中概</span>小米集团、比亚迪、地平线机器人、汇川技术、埃斯顿、机器人、石头科技、科沃斯</div>
+          </div>
+          <p class="item"><span class="label">关注指标：</span>端侧 AI 渗透率、硬件出货量、BOM 成本、自动驾驶数据、机器人订单。</p>
+        </article>
+
+        <article class="segment">
+          <h3>垂直行业 AI <span class="tag down">场景落地</span></h3>
+          <p class="item"><span class="label">作用：</span>把 AI 用到金融、医疗、教育、工业、政务、游戏、电商等具体场景。</p>
+          <div class="companies">
+            <div class="company-box us-box"><span class="company-title">美股 / 海外</span>Intuit、Duolingo、Tempus AI、UiPath、Roblox、C3.ai</div>
+            <div class="company-box cn-box"><span class="company-title">A股 / 港股 / 中概</span>恒生电子、同花顺、卫宁健康、创业慧康、三七互娱、恺英网络、焦点科技</div>
+          </div>
+          <p class="item"><span class="label">关注指标：</span>真实收入占比、客户复购、行业数据壁垒、监管风险、单客户价值。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>一图读懂：AI 行业利润池和投资逻辑</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>产业链位置</th>
+              <th>核心作用</th>
+              <th>投资看点</th>
+              <th>主要风险</th>
+              <th>适合跟踪的指标</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>上游算力 / 芯片</td>
+              <td>决定 AI 训练和推理能力</td>
+              <td>确定性较高，龙头议价能力强</td>
+              <td>估值过高、技术迭代、出口限制、周期波动</td>
+              <td>云厂商 CapEx、GPU / ASIC 出货、毛利率、订单能见度</td>
+            </tr>
+            <tr>
+              <td>HBM / 存储 / 封装</td>
+              <td>解决大模型数据带宽瓶颈</td>
+              <td>AI 芯片升级带来价值量提升</td>
+              <td>产能过剩、价格下行、客户集中</td>
+              <td>HBM 价格、产能、良率、先进封装产能</td>
+            </tr>
+            <tr>
+              <td>光模块 / 网络 / PCB</td>
+              <td>支撑 AI 集群高速互联</td>
+              <td>800G / 1.6T 升级带来需求弹性</td>
+              <td>涨幅过大、订单波动、技术路线变化</td>
+              <td>光模块订单、交换机升级、客户认证、库存周期</td>
+            </tr>
+            <tr>
+              <td>云平台 / 模型</td>
+              <td>把算力转化成 AI 服务</td>
+              <td>客户粘性强，平台生态价值高</td>
+              <td>资本开支过重、AI ROI 不确定、价格战</td>
+              <td>云收入、AI 产品付费率、推理成本、毛利率</td>
+            </tr>
+            <tr>
+              <td>下游应用</td>
+              <td>把 AI 用到具体业务</td>
+              <td>空间最大，可能出现新平台型公司</td>
+              <td>竞争激烈、商业化慢、被大模型厂商替代</td>
+              <td>ARR、续费率、ARPU、客户留存、AI 收入占比</td>
+            </tr>
+            <tr>
+              <td>能源 / 液冷 / 数据中心</td>
+              <td>提供 AI 扩张的物理基础</td>
+              <td>AI 从科技股扩散到工业和能源</td>
+              <td>审批、电力接入、建设周期、利率成本</td>
+              <td>数据中心电力容量、PUE、液冷渗透率、电力设备订单</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>适合你的观察方式：中低风险 + 可接受约 20% 回撤</h2>
+      <div class="grid-2">
+        <div>
+          <div class="callout">
+            <strong>更稳的参与顺序：</strong><br>
+            先看指数 / ETF 和大型科技龙头，再看 AI 基础设施龙头，最后才用小比例观察高弹性细分公司。不要因为“AI 概念”直接重仓单一小票。
+          </div>
+          <ul>
+            <li><strong>核心仓：</strong>宽基指数、科技指数、AI / 半导体 ETF、龙头科技公司。</li>
+            <li><strong>卫星仓：</strong>AI 算力、光模块、服务器、液冷、电力、企业软件。</li>
+            <li><strong>观察仓：</strong>小市值应用公司、国产替代、机器人、端侧 AI。</li>
+          </ul>
+        </div>
+        <div>
+          <div class="callout risk">
+            <strong>风险提醒：</strong><br>
+            AI 是长期趋势，但不代表所有 AI 股票都会涨。股价短期更多取决于估值、财报兑现、订单预期和市场情绪。
+          </div>
+          <ul>
+            <li>单只股票仓位不要过重，尤其是高波动 AI 主题股。</li>
+            <li>看清楚公司收入是否真的来自 AI，而不是只蹭概念。</li>
+            <li>重点关注财报兑现：收入、毛利率、订单、现金流。</li>
+            <li>如果行业过热，宁可分批、定投或等待回调，不要一次性追高。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>后续研究单家公司时的 10 个问题</h2>
+      <ol>
+        <li>它在 AI 产业链的哪一层？上游、中游还是下游？</li>
+        <li>它的收入是否真的来自 AI？AI 收入占比有多少？</li>
+        <li>它的客户是谁？客户是否集中？</li>
+        <li>它的增长来自一次性订单，还是可持续订阅 / 复购？</li>
+        <li>它有什么壁垒：技术、数据、渠道、成本、生态？</li>
+        <li>它的竞争对手是谁？是否会被大厂挤压？</li>
+        <li>AI 会提高它的毛利率，还是增加成本压力？</li>
+        <li>当前估值是否已经反映未来高增长？</li>
+        <li>如果云厂商 CapEx 放缓，它会受到多大影响？</li>
+        <li>如果 AI 主题降温，它的下行风险有多大？</li>
+      </ol>
+      <p class="footer">资料整理时间：2026-06-03。请结合最新财报、公告、估值和个人仓位动态更新。本页面不构成投资建议。</p>
+    </section>
+  </main>
+</body>
+</html>
